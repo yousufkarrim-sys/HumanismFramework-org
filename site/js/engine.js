@@ -1,5 +1,5 @@
 /* Humanism Ethical Engine: interactive guide.
-   Follows the book's procedure: Red Line check, then World, Community (every subgroup) and Self,
+   Follows the manuscript's procedure: Red Line check, then World, Community (every subgroup) and Self,
    each tested independently on benefit and on harm (severity, reversibility, scale, consent).
    The numeric weights below are a teaching aid. The framework itself does not prescribe a formula. */
 (function () {
