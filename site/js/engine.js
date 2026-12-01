@@ -35,7 +35,7 @@
   }
 
   function partyFields(d) {
-    var n = ++uid, h = '<div class="fgrid">';
+    var n = ++uid, h = (d.reason ? '<p class="hint ai-reason"><strong>AI suggestion:</strong> ' + esc(d.reason) + '</p>' : '') + '<div class="fgrid">';
     ORDER.forEach(function (k) { h += sel(k, "f" + n + k, d[k]); });
     h += "</div>";
     h += '<label class="check"><input type="checkbox" data-f="remedy" id="f' + n + 'remedy"' + (d.remedy ? " checked" : "") +
@@ -237,8 +237,67 @@
     run();
   }
 
+
+  /* ---------- AI assistant: suggests the form values; the person checks and amends them ---------- */
+  function clampInt(v, allowed, dflt) { v = Number(v); return allowed.indexOf(v) >= 0 ? v : dflt; }
+  function cleanParty(p, name) {
+    p = p || {};
+    return D({
+      name: String(name || "").slice(0, 80),
+      benefit: clampInt(p.benefit, [0, 1, 2, 3], 1), severity: clampInt(p.severity, [0, 1, 2, 3], 0),
+      reversibility: clampInt(p.reversibility, [1, 2, 3], 1), scale: clampInt(p.scale, [1, 2, 3], 1),
+      consent: clampInt(p.consent, [1, 2, 3], 2), mitigation: clampInt(p.mitigation, [0, 1, 2], 0),
+      evidence: p.evidence === "contested" ? "contested" : "established", remedy: !!p.remedy,
+      reason: String(p.reason || "").slice(0, 300)
+    });
+  }
+  function applyPrefill(data) {
+    var rl = data.red_line || {};
+    var flags = [!!rl.human_life, !!rl.animal_character, !!rl.sacred_site];
+    document.querySelectorAll("[data-rl]").forEach(function (c, i) { c.checked = flags[i]; });
+    $("#worldBox").innerHTML = partyFields(cleanParty(data.world));
+    var groups = (Array.isArray(data.community) ? data.community : []).slice(0, 5);
+    if (!groups.length) groups = [{ name: "People directly affected" }];
+    $("#subs").innerHTML = groups.map(function (g) { return subHTML(cleanParty(g, g.name || "Affected group")); }).join("");
+    var selfOn = !!(data.self_implicated && data.self);
+    $("#selfOn").checked = selfOn;
+    $("#selfBox").innerHTML = partyFields(selfOn ? cleanParty(data.self) : def);
+    $("#selfWrap").hidden = !selfOn;
+    var out = $("#result"); out.className = "result"; out.innerHTML = "";
+    var note = $("#aiNote"), h = "<strong>Please check these suggestions.</strong> AI filled in the fields below from your description. It can get things wrong or miss context, so read each one, change anything you disagree with, then press <em>Run the Engine</em>.";
+    if (data.decision_summary) h += "<br><br><strong>How the AI understood the decision:</strong> " + esc(String(data.decision_summary).slice(0, 300));
+    var as = (Array.isArray(data.assumptions) ? data.assumptions : []).slice(0, 6);
+    if (as.length) h += "<br><br><strong>Things the AI assumed because your description did not say:</strong><ul>" + as.map(function (a) { return "<li>" + esc(String(a).slice(0, 200)) + "</li>"; }).join("") + "</ul>";
+    if (flags.some(Boolean)) h += "<br><strong>Red Line:</strong> the AI ticked a Red Line box" + (rl.reason ? " (" + esc(String(rl.reason).slice(0, 250)) + ")" : "") + ". Untick it if you think that is wrong.";
+    note.innerHTML = h; note.hidden = false; note.focus();
+    note.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function initAI() {
+    var endpoint = (window.HUMANISM_AI_ENDPOINT || "").trim();
+    var panel = $("#aiPanel");
+    if (!panel || !endpoint) return;
+    panel.hidden = false;
+    var btn = $("#aiBtn"), msg = $("#aiMsg");
+    btn.addEventListener("click", function () {
+      var text = $("#decision").value.trim();
+      if (text.length < 8) { msg.textContent = "Describe the decision in a sentence or two first."; $("#decision").focus(); return; }
+      btn.disabled = true; msg.textContent = "Thinking it through…";
+      var ctl = ("AbortController" in window) ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
+      fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ decision: text }), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .then(function (res) {
+          if (res && res.ok && res.data) { applyPrefill(res.data); msg.textContent = "Suggestions added below."; }
+          else msg.textContent = (res && res.error) || "The AI assistant is not available right now. You can fill in the fields by hand.";
+        })
+        .catch(function () { msg.textContent = "The AI assistant is not available right now. You can fill in the fields by hand."; })
+        .then(function () { clearTimeout(timer); btn.disabled = false; });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     if (!$("#engineTool")) return;
+    initAI();
     document.querySelectorAll("[data-preset]").forEach(function (b) { b.addEventListener("click", function () { load(b.getAttribute("data-preset")); }); });
     $("#addSub").addEventListener("click", function () {
       $("#subs").insertAdjacentHTML("beforeend", subHTML(D({ name: "" })));

@@ -59,7 +59,13 @@
 <div class="presets" role="group" aria-label="Examples"><span class="hint" style="align-self:center">Examples (2 red, 2 amber, 2 green):</span>
 <button type="button" class="btn ghost" data-preset="mine"><span class="dot red" aria-hidden="true"></span>A mine beside a village<span class="sr"> (expected result: red)</span></button><button type="button" class="btn ghost" data-preset="lane"><span class="dot red" aria-hidden="true"></span>Stopping in a traffic lane<span class="sr"> (expected result: red)</span></button><button type="button" class="btn ghost" data-preset="party"><span class="dot amber" aria-hidden="true"></span>A loud party until 2 a.m.<span class="sr"> (expected result: amber)</span></button><button type="button" class="btn ghost" data-preset="solar"><span class="dot amber" aria-hidden="true"></span>A solar farm on grazing land<span class="sr"> (expected result: amber)</span></button><button type="button" class="btn ghost" data-preset="park"><span class="dot green" aria-hidden="true"></span>A new public park<span class="sr"> (expected result: green)</span></button><button type="button" class="btn ghost" data-preset="road"><span class="dot green" aria-hidden="true"></span>A road around a wetland<span class="sr"> (expected result: green)</span></button></div>
 <label for="decision">1. What is the decision?</label>
-<input type="text" id="decision" value="">
+<input type="text" id="decision" value="" maxlength="600">
+<div id="aiPanel" hidden style="margin-top:.8rem">
+<p class="hint">Describe what you plan to do in a sentence or two, then let AI suggest the fields below. You then check and amend them before running the assessment.</p>
+<button type="button" class="btn" id="aiBtn">Fill in the fields with AI</button> <span id="aiMsg" class="hint" role="status"></span>
+<p class="hint">Your description is sent to an AI service (Anthropic’s Claude) to produce the suggestions. Please leave out names and confidential details.</p>
+</div>
+<div id="aiNote" class="callout" tabindex="-1" hidden></div>
 <fieldset><legend>2. Red Line check</legend>
 <p class="hint">Tick any that apply. If one does, the decision cannot proceed as proposed.</p>
 <label class="check"><input type="checkbox" data-rl id="rl1"><span>It puts human life at risk</span></label>
@@ -80,5 +86,6 @@
 <div><strong style="font-family:var(--serif);font-size:1.3rem;letter-spacing:.08em">HUMANISM</strong><br>The Unified Human Framework</div>
 <ul><li><a href="index.html">Home</a></li><li><a href="framework.html">The Framework</a></li><li><a href="ethical-engine.html">Ethical Engine</a></li><li><a href="applications.html">Applications</a></li><li><a href="history.html">Tested Against History</a></li><li><a href="read.html">Read and Download</a></li><li><a href="little-light.html">Little Light</a></li><li><a href="about.html">About</a></li></ul></div>
 <small>Contact: <a href="mailto:Humanism@HumanismFramework.org">Humanism@HumanismFramework.org</a><br>© 2026 Joseph Humain. Free to share and adapt under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, with credit to the author.</small></div></footer>
-<script src="js/engine.js" defer></script>
+<script src="js/player.js" defer></script>
+<script src="js/config.js"></script><script src="js/engine.js" defer></script>
 </body></html>

@@ -148,3 +148,17 @@ footer small{display:block;margin-top:1.2rem;opacity:.8}
 .dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.5rem;vertical-align:baseline;background:var(--c)}
 .dot.green{--c:var(--green-ok)}.dot.amber{--c:var(--amber)}.dot.red{--c:var(--red-bad)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Music control */
+.music{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:.4rem;background:var(--deep);color:var(--deep-fg);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:.35rem .4rem .35rem 1rem;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:.85rem}
+.music-title{font-weight:500;margin-right:.2rem}
+.music button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:999px;padding:.4rem .9rem;background:rgba(255,255,255,.14);color:var(--deep-fg)}
+.music button:hover{background:rgba(255,255,255,.26)}
+.music #mPlay{background:var(--deep-muted);color:#10251c}
+.music.on .music-title::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--deep-muted);margin-right:.5rem}
+@media (max-width:520px){.music-title{display:none}.music{padding:.35rem}}
+.audiocard audio{width:100%;margin:.4rem 0}
+body{padding-bottom:4.5rem}
+
+.music.inline{position:static;display:inline-flex;margin-top:1.3rem;box-shadow:none}
+@media (max-width:520px){.music.inline .music-title{display:inline}}
